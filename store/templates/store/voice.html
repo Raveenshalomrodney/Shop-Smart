@@ -1,0 +1,47 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Voice Shop - ShopSmart{% endblock %}
+
+{% block content %}
+<div class="voice-page panel" id="voiceRoot" data-url="{% url 'store:voice_add' %}">
+  {% csrf_token %}
+  <h1>🎤 Voice shopping</h1>
+  <p class="lead">Tap the big microphone and say what you need. Example: <strong>"add 2 rice and 1 milk"</strong></p>
+
+  <div class="lang-row">
+    <label for="langSel">Language</label>
+    <select id="langSel">
+      <option value="en-IN">English</option>
+      <option value="hi-IN">हिन्दी (Hindi)</option>
+    </select>
+  </div>
+
+  <button type="button" id="micBtn" class="mic-btn" aria-label="Start speaking">🎤</button>
+  <p id="voiceStatus" class="voice-status">Tap the mic and speak</p>
+  <div id="heard" class="heard"></div>
+  <div id="voiceResult" class="voice-result"></div>
+
+  <div class="typed">
+    <p class="muted">Mic not working? Type your order instead:</p>
+    <form id="typedForm" class="typed-form">
+      <input type="text" id="typedInput" placeholder="e.g. 2 rice and 1 milk">
+      <button class="btn" type="submit">Add</button>
+    </form>
+  </div>
+
+  <div class="examples">
+    <p class="muted">Try these (click to test):</p>
+    <button type="button" class="chip example">add 2 rice and 1 milk</button>
+    <button type="button" class="chip example">one tea and two biscuits</button>
+    <button type="button" class="chip example">do packet doodh aur ek chawal</button>
+    <button type="button" class="chip example">mujhe 1 headphones chahiye</button>
+  </div>
+
+  <a class="btn btn-block" href="{% url 'store:cart' %}">Go to cart 🛒</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'store/voice.js' %}"></script>
+{% endblock %}

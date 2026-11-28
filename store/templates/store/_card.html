@@ -1,0 +1,33 @@
+<div class="card">
+  <a href="{% url 'store:product_detail' p.pk %}" class="card-link">
+    <div class="thumb">
+      {% if p.image_url %}<img src="{{ p.image_url }}" alt="{{ p.name }}">{% else %}{{ p.emoji }}{% endif %}
+      {% if p.discount_percent >= 20 %}<span class="deal-badge">-{{ p.discount_percent }}%</span>{% endif %}
+    </div>
+    <h3>{{ p.name }}</h3>
+  </a>
+  <div class="rating"><span class="stars">{{ p.stars }}</span> <span class="muted">{{ p.rating }} ({{ p.reviews }})</span></div>
+  <div class="card-price">
+    <span class="price">₹{{ p.price|floatformat:0 }}</span>
+    {% if p.discount_percent %}
+      <span class="mrp">₹{{ p.mrp|floatformat:0 }}</span>
+      <span class="off">{{ p.discount_percent }}% off</span>
+    {% endif %}
+  </div>
+  <p class="delivery">FREE Delivery · Get it in 3-5 days</p>
+  <div class="card-bottom">
+    {% if p.stock > 0 %}
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'store:add_to_cart' p.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="btn btn-sm" type="submit">Add to cart</button>
+        </form>
+      {% else %}
+        <a class="btn btn-sm" href="{% url 'store:login' %}?next={{ request.get_full_path|urlencode }}">Add to cart</a>
+      {% endif %}
+    {% else %}
+      <span class="badge out">Out of stock</span>
+    {% endif %}
+  </div>
+</div>

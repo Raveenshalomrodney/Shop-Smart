@@ -1,0 +1,102 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Checkout - ShopSmart{% endblock %}
+
+{% block content %}
+<h1>Checkout</h1>
+
+<form method="post">
+  {% csrf_token %}
+  <div class="cart-layout">
+    <div>
+      <div class="panel">
+        <h2>1. Delivery address</h2>
+        {% for f in form %}
+          {% if f.name == 'full_name' or f.name == 'phone' or f.name == 'address' or f.name == 'city' or f.name == 'pincode' %}
+            <div class="field">
+              <label for="{{ f.id_for_label }}">{{ f.label }}</label>
+              {{ f }}
+              {% for e in f.errors %}<div class="error">{{ e }}</div>{% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="panel">
+        <h2>2. Payment method</h2>
+        <div class="pay-options">
+          {% for radio in form.payment_method %}
+            <label class="pay-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+          {% endfor %}
+        </div>
+        {% for e in form.payment_method.errors %}<div class="error">{{ e }}</div>{% endfor %}
+
+        <div class="pay-section" data-method="COD">
+          <p class="muted">Pay in cash when your order is delivered. No online payment needed.</p>
+        </div>
+
+        <div class="pay-section" data-method="UPI">
+          <div class="field">
+            <label for="{{ form.upi_id.id_for_label }}">{{ form.upi_id.label }}</label>
+            {{ form.upi_id }}
+            {% for e in form.upi_id.errors %}<div class="error">{{ e }}</div>{% endfor %}
+          </div>
+          <p class="muted">Demo payment: enter any valid-looking ID such as name@upi. No money is taken.</p>
+        </div>
+
+        <div class="pay-section" data-method="CARD">
+          <div class="field">
+            <label for="{{ form.card_number.id_for_label }}">{{ form.card_number.label }}</label>
+            {{ form.card_number }}
+            {% for e in form.card_number.errors %}<div class="error">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="field">
+            <label for="{{ form.card_name.id_for_label }}">{{ form.card_name.label }}</label>
+            {{ form.card_name }}
+            {% for e in form.card_name.errors %}<div class="error">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="{{ form.card_expiry.id_for_label }}">{{ form.card_expiry.label }}</label>
+              {{ form.card_expiry }}
+              {% for e in form.card_expiry.errors %}<div class="error">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="{{ form.card_cvv.id_for_label }}">{{ form.card_cvv.label }}</label>
+              {{ form.card_cvv }}
+              {% for e in form.card_cvv.errors %}<div class="error">{{ e }}</div>{% endfor %}
+            </div>
+          </div>
+          <button type="button" id="demoCard" class="chip">Fill demo card details</button>
+          <p class="muted">Demo payment only. Card details are checked but never saved. Only the last 4 digits appear on your order.</p>
+        </div>
+
+        <div class="pay-section" data-method="NET">
+          <div class="field">
+            <label for="{{ form.bank.id_for_label }}">{{ form.bank.label }}</label>
+            {{ form.bank }}
+            {% for e in form.bank.errors %}<div class="error">{{ e }}</div>{% endfor %}
+          </div>
+          <p class="muted">Demo payment: you will not be redirected to a real bank.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel summary">
+      <h2>Order summary</h2>
+      {% for item in items %}
+        <div class="sum-row"><span>{{ item.product.emoji }} {{ item.product.name }} × {{ item.quantity }}</span><span>₹{{ item.subtotal|floatformat:0 }}</span></div>
+      {% endfor %}
+      <div class="sum-row"><span>Delivery</span><span class="free">FREE</span></div>
+      <div class="sum-row total"><span>Order total</span><span>₹{{ total|floatformat:0 }}</span></div>
+      <button class="btn btn-accent btn-block" type="submit">Place your order</button>
+      <p class="muted">🔒 Secure demo checkout. By placing the order you agree to our terms.</p>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'store/checkout.js' %}"></script>
+{% endblock %}

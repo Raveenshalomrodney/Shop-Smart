@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ShopSmart - Smart Online Shopping{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="logo" href="{% url 'store:home' %}">🛍️ Shop<span>Smart</span></a>
+
+      <form class="search" method="get" action="{% url 'store:home' %}">
+        <input type="text" name="q" placeholder="Search for rice, headphones, doodh..." value="{{ query }}">
+        <button type="submit">Search</button>
+      </form>
+
+      <nav class="nav-links">
+        <a href="{% url 'store:home' %}">Home</a>
+        <a href="{% url 'store:voice' %}" class="voice-link">🎤 Voice Shop</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'store:orders' %}">Orders</a>
+        {% endif %}
+        <a href="{% url 'store:cart' %}" class="cart-link">🛒 Cart <span class="count" id="cartCount">{{ cart_count }}</span></a>
+        {% if user.is_authenticated %}
+          <span class="hello">Hi, {{ user.username }}</span>
+          <form method="post" action="{% url 'store:logout' %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="link-btn">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'store:login' %}">Login</a>
+          <a href="{% url 'store:register' %}" class="nav-cta">Sign up</a>
+        {% endif %}
+        <button type="button" id="elderlyToggle" class="elder-btn">Aa Elderly mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="subnav">
+    <div class="subnav-inner">
+      <a href="{% url 'store:home' %}">☰ All</a>
+      {% for c in nav_categories %}
+        <a href="{% url 'store:home' %}?category={{ c.slug }}">{{ c.name }}</a>
+      {% endfor %}
+      <a href="{% url 'store:orders' %}">Your Orders</a>
+    </div>
+  </div>
+
+  {% if messages %}
+  <div class="messages">
+    {% for m in messages %}
+      <div class="msg {{ m.tags }}">{{ m }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <a class="to-top" href="#">Back to top</a>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div><strong>ShopSmart</strong><br>Shopping made simple for everyone.</div>
+      <div><strong>Contact us</strong><br>support@shopsmart.example<br>Mon to Sat, 9 AM to 6 PM</div>
+      <div><strong>Our promise</strong><br>Free delivery in 3-5 days<br>7-day easy returns<br>UPI, cards, net banking, COD</div>
+    </div>
+    <div class="footer-bottom">Major Project · Raveen Shalom Rodney (23BTCSE010)</div>
+  </footer>
+
+  <!-- Chatbot widget -->
+  <button type="button" id="chatToggle" class="chat-toggle" aria-label="Open chat assistant">💬</button>
+  <div id="chatBox" class="chat-box">
+    <div class="chat-head">
+      <span>🤖 ShopSmart Assistant</span>
+      <button type="button" id="chatClose" aria-label="Close chat">×</button>
+    </div>
+    <div id="chatLog" class="chat-log"></div>
+    <div class="chat-chips">
+      <button type="button" class="chip" data-q="Where is my order?">Track order</button>
+      <button type="button" class="chip" data-q="Suggest something for me">Recommend</button>
+      <button type="button" class="chip" data-q="What is in my cart?">My cart</button>
+      <button type="button" class="chip" data-q="Payment options">Payment</button>
+    </div>
+    <form id="chatForm" class="chat-form" data-url="{% url 'store:chatbot' %}">
+      {% csrf_token %}
+      <input type="text" id="chatInput" placeholder="Ask me anything..." autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script src="{% static 'store/app.js' %}"></script>
+  <script src="{% static 'store/chat.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

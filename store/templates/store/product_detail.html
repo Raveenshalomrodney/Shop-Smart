@@ -1,0 +1,95 @@
+{% extends 'store/base.html' %}
+
+{% block title %}{{ product.name }} - ShopSmart{% endblock %}
+
+{% block content %}
+<a class="back" href="{% url 'store:home' %}">← Back to products</a>
+
+<div class="detail">
+  <div class="detail-img">{% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}">{% else %}{{ product.emoji }}{% endif %}</div>
+  <div class="detail-info">
+    <p class="muted">{{ product.category.emoji }} {{ product.category.name }}</p>
+    <h1>{{ product.name }}</h1>
+    <div class="rating"><span class="stars">{{ product.stars }}</span> <span class="muted">{{ product.rating }} out of 5 · {{ product.reviews }} ratings</span></div>
+    <hr class="soft">
+    {% if product.discount_percent %}
+      <p><span class="off big-off">-{{ product.discount_percent }}%</span> <span class="price big">₹{{ product.price|floatformat:0 }}</span></p>
+      <p class="muted">M.R.P.: <span class="mrp">₹{{ product.mrp|floatformat:0 }}</span> · Inclusive of all taxes</p>
+    {% else %}
+      <p class="price big">₹{{ product.price|floatformat:0 }}</p>
+    {% endif %}
+    <p class="delivery">FREE Delivery · Get it in 3-5 days</p>
+    <p>{{ product.description }}</p>
+    <p>
+      {% if product.stock > 0 %}
+        <span class="badge in">In stock</span> {{ product.stock }} available
+      {% else %}
+        <span class="badge out">Out of stock</span>
+      {% endif %}
+    </p>
+
+    {% if product.stock > 0 %}
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'store:add_to_cart' product.pk %}" class="qty-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <label for="qty">Quantity</label>
+          <input id="qty" type="number" name="quantity" value="1" min="1" max="20">
+          <button class="btn" type="submit">Add to cart</button>
+        </form>
+      {% else %}
+        <a class="btn" href="{% url 'store:login' %}?next={{ request.get_full_path|urlencode }}">Login to add to cart</a>
+      {% endif %}
+    {% endif %}
+    <p class="muted">💳 Pay with UPI, card, net banking or cash on delivery</p>
+  </div>
+</div>
+
+<section class="section">
+  <h2>Customer reviews</h2>
+  <div class="panel">
+    {% for r in review_list %}
+      <div class="review">
+        <strong>{{ r.user.username }}</strong>
+        <span class="stars">{{ r.stars }}</span>
+        <span class="muted">{{ r.created_at|date:"d M Y" }}</span>
+        {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+      </div>
+    {% empty %}
+      <p class="muted">No reviews yet. Be the first to review this product.</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'store:add_review' product.pk %}" class="review-form">
+        {% csrf_token %}
+        <h3>Write a review</h3>
+        <div class="field">
+          <label for="rating">Your rating</label>
+          <select id="rating" name="rating">
+            <option value="5">★★★★★ (5) Excellent</option>
+            <option value="4">★★★★☆ (4) Good</option>
+            <option value="3">★★★☆☆ (3) Average</option>
+            <option value="2">★★☆☆☆ (2) Poor</option>
+            <option value="1">★☆☆☆☆ (1) Bad</option>
+          </select>
+        </div>
+        <div class="field">
+          <textarea name="comment" rows="3" maxlength="500" placeholder="Share your experience with this product"></textarea>
+        </div>
+        <button class="btn" type="submit">Post review</button>
+      </form>
+    {% else %}
+      <p class="muted"><a href="{% url 'store:login' %}?next={{ request.get_full_path|urlencode }}">Login</a> to write a review.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if related %}
+<section class="section">
+  <h2>Customers also bought</h2>
+  <div class="grid">
+    {% for p in related %}{% include 'store/_card.html' with p=p %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
