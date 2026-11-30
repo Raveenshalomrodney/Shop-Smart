@@ -7,7 +7,7 @@
   var btn = document.getElementById('elderlyToggle');
   function refreshLabel() {
     if (!btn) { return; }
-    btn.textContent = root.classList.contains('elderly') ? 'Aa Elderly mode: ON' : 'Elderly mode';
+    btn.textContent = root.classList.contains('elderly') ? 'Elderly mode: ON' : 'Elderly mode';
   }
   if (btn) {
     btn.addEventListener('click', function () {
